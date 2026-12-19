@@ -83,6 +83,28 @@ local function UpdatePvPIndicator(self, event, unit)
 	icon:Show()
 end
 
+-- Forever model heights measured by Azona, in thousandths of a model unit.
+local portraitHeights = LUI.UsesModernUI and {
+	[1000764] = -4,  [1011653] = -26, -- Human
+	[1018060] = -8,  [1022938] = 10,  -- Troll
+	[7478487] = -24, [7478494] = 0,   -- Skyborne
+	[878772] = -93,  [950080] = -30,  -- Dwarf
+	[900914] = -39,  [940356] = -36,  -- Gnome
+	[917116] = -24,  [949470] = -63,  -- Orc
+	[921844] = -10,  [974343] = -10,  -- Night elf
+	[959310] = -26,  [997378] = 0,    -- Undead
+	[986648] = -12,  [968705] = -59,  -- Tauren
+	[119369] = -75,  [119376] = 0,    -- Goblin NPCs
+}
+
+local function ApplyPortraitHeight(element)
+	if element.LUIPortraitUnavailable then return end
+	local id = element:GetModelFileID()
+	if issecretvalue(id) then return end
+	local height = portraitHeights[id]
+	if height then element:SetPosition(0, 0, height / 1000) end
+end
+
 local function UpdatePortrait(self, event, unit)
 	local frameUnit = self.__unit
 	if issecretvalue(frameUnit) or not frameUnit then return end
@@ -109,6 +131,7 @@ local function UpdatePortrait(self, event, unit)
 	end
 
 	if changed then
+		element.LUIPortraitUnavailable = unavailable
 		if unavailable then
 			element:SetCamDistanceScale(0.25)
 			element:SetPortraitZoom(0)
@@ -123,7 +146,6 @@ local function UpdatePortrait(self, event, unit)
 			element:SetUnit(unit)
 		end
 		element.LUIPortraitGUID = guid
-		element.LUIPortraitUnavailable = unavailable
 	end
 
 	if element.PostUpdate then return element:PostUpdate(unit, changed) end
@@ -1918,6 +1940,9 @@ module.funcs = {
 		if not self.Portrait then
 			self.Portrait = CreateFrame("PlayerModel", nil, self)
 			self.Portrait:SetFrameLevel(self:GetFrameLevel() + 5)
+			if portraitHeights then
+				self.Portrait:HookScript("OnModelLoaded", ApplyPortraitHeight)
+			end
 		end
 		self.Portrait.Override = UpdatePortrait
 		self:RegisterEvent("ADDON_RESTRICTION_STATE_CHANGED", UpdatePortraitRestrictions, true)
