@@ -6,6 +6,7 @@
 - Unitframes: Added 10- and 20-player raid previews.
 - Unitframes: Aligned health percentages with the health bar.
 - Unitframes: Adjusted 3D portrait height for specific character and goblin models.
+- Unitframes: Fixed level colors for attackable NPCs to match Blizzard's difficulty rating.
 - Unitframes: Updated oUF to 14.3.2.
 - Core: Grid2 setup now shows five players per row and hides Blizzard raid frames.
 - Chat: Fixed repeated battleground join and leave messages.

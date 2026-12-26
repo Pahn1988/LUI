@@ -145,18 +145,34 @@ function TagMethods.GetNameColor(unit)
 	end
 end
 
+local GetCreatureDifficulty = C_PlayerInfo and C_PlayerInfo.GetContentDifficultyCreatureForPlayer
+local difficulty = Enum.RelativeContentDifficulty
+local creatureColors = difficulty and {
+	[difficulty.Impossible] = 1,
+	[difficulty.Difficult] = 2,
+	[difficulty.Fair] = 3,
+	[difficulty.Easy] = 4,
+	[difficulty.Trivial] = 5,
+}
+
 TagEvents["DiffColor"] = "UNIT_LEVEL"
 function TagMethods.DiffColor(unit)
 	local r, g, b
+	if issecretvalue(unit) then return "|cffcccccc" end
 	local level = UnitLevel(unit)
-	if level == nil or issecretvalue(level) then
+	if issecretvalue(level) or level == nil then
 		return "|cffcccccc"
 	end
 	if level < 1 then
 		r, g, b = unpack(module.colors.leveldiff[1])
+	elseif creatureColors and GetCreatureDifficulty
+		and not UnitIsPlayer(unit) and UnitCanAttack("player", unit) then
+		local rating = GetCreatureDifficulty(unit)
+		if issecretvalue(rating) or not creatureColors[rating] then return "|cffcccccc" end
+		r, g, b = unpack(module.colors.leveldiff[creatureColors[rating]])
 	else
 		local playerLevel = UnitLevel("player")
-		if playerLevel == nil or issecretvalue(playerLevel) then return "|cffcccccc" end
+		if issecretvalue(playerLevel) or playerLevel == nil then return "|cffcccccc" end
 		local difference = level - playerLevel
 		if difference >= 5 then
 			r, g, b = unpack(module.colors.leveldiff[1])
